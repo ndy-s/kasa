@@ -1,6 +1,4 @@
-import type { ReactNode } from "react";
-
-const definitions: Record<string, string> = {
+export const glossaryTerms: Record<string, string> = {
   "Ledger balance": "The sum of every posted journal line touching this account. What you truly have.",
   "Available balance": "Ledger balance minus active holds. What you can spend right now.",
   Hold: "A reserved amount, like a card authorization, that reduces available balance before it posts to the ledger.",
@@ -10,12 +8,3 @@ const definitions: Record<string, string> = {
   Amortization:
     "Splitting a loan into equal payments over time, each one part interest on the remaining balance and part principal.",
 };
-
-export function Glossary({ term, children }: { term: string; children: ReactNode }) {
-  const definition = definitions[term];
-  return (
-    <span title={definition ?? term} style={{ borderBottom: "1px dotted", cursor: "help" }}>
-      {children}
-    </span>
-  );
-}
