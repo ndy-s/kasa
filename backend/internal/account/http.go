@@ -21,6 +21,7 @@ func (h *Handler) Mount(r chi.Router, guard func(http.Handler) http.Handler) {
 	r.Group(func(r chi.Router) {
 		r.Use(guard)
 		r.Post("/accounts", h.open)
+		r.Get("/accounts", h.list)
 		r.Get("/accounts/{id}", h.get)
 		r.Get("/accounts/{id}/balances", h.balances)
 	})
@@ -60,6 +61,20 @@ func (h *Handler) open(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	web.JSON(w, http.StatusCreated, toResponse(acc))
+}
+
+func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
+	customerID, _ := web.CustomerID(r.Context())
+	accounts, err := h.svc.ListByCustomer(r.Context(), customerID)
+	if err != nil {
+		web.Error(w, r, err)
+		return
+	}
+	views := make([]accountResponse, len(accounts))
+	for i, a := range accounts {
+		views[i] = toResponse(a)
+	}
+	web.JSON(w, http.StatusOK, views)
 }
 
 func (h *Handler) get(w http.ResponseWriter, r *http.Request) {

@@ -74,6 +74,23 @@ func (s *Service) OpenAccount(ctx context.Context, customerID, productCode strin
 	return toDomain(row), nil
 }
 
+// ListByCustomer returns every account owned by the given customer, oldest first.
+func (s *Service) ListByCustomer(ctx context.Context, customerID string) ([]*Account, error) {
+	cid, err := uuid.Parse(customerID)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := s.q.ListAccountsByCustomer(ctx, pgtype.UUID{Bytes: cid, Valid: true})
+	if err != nil {
+		return nil, err
+	}
+	accounts := make([]*Account, len(rows))
+	for i, row := range rows {
+		accounts[i] = toDomain(row)
+	}
+	return accounts, nil
+}
+
 func (s *Service) Get(ctx context.Context, id string) (*Account, error) {
 	aid, err := uuid.Parse(id)
 	if err != nil {
